@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At zero mass the diagonal parameter is two. The corner zeros and all four other fixed zeros stay in the displayed positions for every momentum.",
+      "clause": "bloch-matrix",
+      "conclusion": "The displayed Hamiltonian and the local Lean matrix define the same operator entry by entry, including both diagonal corners.",
+      "definitions": "The four by four complex matrix has the overall minus sign, the real diagonal shift cast to the complex numbers, and every phase and sign of Equation Three dot Three.",
+      "dependencies": "The local definition uses a finite complex matrix and the complex exponential from Mathlib.",
+      "hypotheses": "The model is the square-gauge four-band Hofstadter model with flux pi over two and the specified staggered potential.",
+      "nonvacuity": "The formula specifies every entry for any real momentum pair, including the quarter-pi representative in both coordinates.",
+      "quantifiers": "Both momentum coordinates and the mass are real inputs to the matrix, with the conclusion later specialized to zero mass.",
+      "scope_and_credit": "The matrix is taken from Equation Three dot Three of Fabbri, Marcelli, and Giuliani, and the shift is specified directly below their crossing bullets.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The entrywise comparison applies to entries that happen to vanish at special momenta and to the zero mass specialization.",
+      "clause": "hermitian-matrix",
+      "conclusion": "The two local phase identities and the sixteen-entry comparison support the real Hermitian spectrum used in the manuscript.",
+      "definitions": "Hermiticity is equality to the conjugate transpose. Real momenta make the positive and negative phases complex conjugates, and the diagonal entries are real.",
+      "dependencies": "The local proof uses Mathlib conjugation of complex exponentials and conjugate transpose, then checks the finite matrix entries.",
+      "hypotheses": "The matrix and real parameter domains give the Hermiticity witness used to define the ordered bands.",
+      "nonvacuity": "The matrix and its Hermiticity witness apply in particular at the momentum used to define the Fermi energy.",
+      "quantifiers": "The Lean Hermiticity witness is supplied for every real momentum pair and real mass.",
+      "scope_and_credit": "This is a definitional check for the paper Hamiltonian and accounts for the real eigenvalues in the frozen manuscript.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal eigenvalues retain their multiplicity and their adjacent index positions at a crossing.",
+      "clause": "ordered-bands",
+      "conclusion": "The finite indices zero through three correspond respectively to the paper bands one through four.",
+      "definitions": "The paper orders eigenvalues increasingly with multiplicity. Reversing the Mathlib decreasing index gives that order.",
+      "dependencies": "The ordering convention follows the decreasing Hermitian eigenvalue enumeration in Mathlib followed by finite-index reversal.",
+      "hypotheses": "The ordered eigenvalues are those of the defined Hermitian Bloch matrix and use its local Hermiticity witness.",
+      "nonvacuity": "The index range includes both nonempty positions used in the conclusion, the third and fourth bands.",
+      "quantifiers": "The band function is defined for each real momentum pair and mass, with four indices in the finite index type.",
+      "scope_and_credit": "This ordering is specified at the end of the Brillouin-zone discussion on page six of the original paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the chosen representative, the third-band equality is definitional and the fourth-band equality is a genuine crossing condition.",
+      "clause": "reference-energy",
+      "conclusion": "The Lean index two selects the defining third-band value. Fourth-band equality at the same point is required by the fourth-band clause.",
+      "definitions": "The reference energy is the third ordered band at zero mass at the momentum whose two coordinates are pi over four.",
+      "dependencies": "The definition invokes the local ordered spectrum at explicit real arguments. It uses no imported Trureturing theorem.",
+      "hypotheses": "The reference uses the same matrix, increasing ordered band function, and critical shift as the rest of the target.",
+      "nonvacuity": "The specified real point and band index define a value without introducing a free chemical potential or an existence assumption.",
+      "quantifiers": "A single fixed real Fermi energy is defined before the universal momentum quantifier in the conclusion.",
+      "scope_and_credit": "The paper fixes the common Fermi energy below the crossing bullets on page thirteen. The formalization uses its third-band expression as the definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The universal real lift avoids a choice at the seams of the fundamental cell. Positive, negative, and zero shifts are included.",
+      "clause": "periodic-lift",
+      "conclusion": "The local predicate requires both displayed coordinate conditions, with integer witnesses cast to real numbers.",
+      "definitions": "The two coordinate equalities give the lift of the single torus point with both coordinates pi over four.",
+      "dependencies": "The predicate uses integer casts and the real number pi. Its interpretation follows the source reciprocal lattice and the doubled phases.",
+      "hypotheses": "The lattice generators have length two along the axes. Equation Two dot Five yields a reciprocal period of pi in each direction.",
+      "nonvacuity": "Both integer witnesses can be zero at the representative. The predicate limits momenta to one residue class in each coordinate.",
+      "quantifiers": "There is an independent integer shift for each coordinate. Their existence is evaluated for each given real momentum pair.",
+      "scope_and_credit": "The lift expresses the torus convention from Equation Two dot Five and the explicit point in the first crossing bullet on page thirteen.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The representative itself satisfies this equality by the energy definition. The forward implication must hold also off that representative.",
+      "clause": "third-band-classification",
+      "conclusion": "The third band reaches the reference energy at every lift of the Fermi point, and any third-band equality forces that same lift condition.",
+      "definitions": "The real equality uses the third band at mass zero and the fixed reference energy. The same periodic-lift predicate occurs in both conjuncts.",
+      "dependencies": "The first conjunct refers to the local ordered spectrum, reference energy and integer-period predicate in the target.",
+      "hypotheses": "The bands are those of the displayed four-band Hamiltonian at zero mass, where the staggered potential parameter is two.",
+      "nonvacuity": "Zero integer shifts give the representative. The biconditional also rules out third-band equality at every other torus class.",
+      "quantifiers": "For every pair of real momenta, the first conjunct is a biconditional with independent integer witnesses on its right.",
+      "scope_and_credit": "This is the lower-band half of the zero-mass Fermi-point clause in Assumption Two item one for the model of Section Three subsection One.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the reference momentum the fourth-band equality is required explicitly. Momentum periods include representatives shifted across the cell boundaries.",
+      "clause": "fourth-band-classification",
+      "conclusion": "Every lift of the stated torus point attains the reference energy in the fourth band, and all fourth-band equalities force that lift condition.",
+      "definitions": "The highest band is finite index three. Its equality is tested against the same fixed energy and the same integer-period predicate.",
+      "dependencies": "The fourth-band conjunct uses the local Hermitian spectrum and the same reference energy and periodic-lift predicate as the first conjunct.",
+      "hypotheses": "The conclusion specializes to zero mass for the very same Hamiltonian and ordering used for the third band.",
+      "nonvacuity": "The periodic-lift predicate contains the representative, so the reverse implication requires an actual fourth-band equality there.",
+      "quantifiers": "The same universal momentum quantifier governs the fourth-band biconditional as well as the third-band biconditional.",
+      "scope_and_credit": "This is the upper-band half of the zero-mass source clause. The related fixed team theorem covers the reference-point equality and the separate nonzero-mass gap.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "5cec9b3ae5b743d6dac3b1f126c9ed6554102c3860bc0b70386ad3ee10315d8d",
+  "repository": "lean4human/L4H-20261211-134853-2C58-HofstadterMasslessFermiPointUniqueness",
+  "reviewer_operation": "site-review-R4bx13g126LGoKvrWmv3gmeLq29C3N95tDvJKS6KRPU",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The paper supplies the Brillouin-zone convention and increasing band order on page six, the two bandwise Fermi equalities in Assumption Two item one on page seven, and the square lattice at the end of page twelve. Equation Three dot Three and the first crossing bullet on page thirteen specify the model and its unique critical Fermi point, followed by the mass shift and common Fermi energy. The numerical discussion on pages thirteen and fourteen supplies context for the requested analytic classification. The seven clauses account for the Hamiltonian, Hermiticity, ordering, energy, integer lift and both complete zero-mass biconditionals. They preserve multiplicity, the scope of the universal momentum quantifier and both directions for each band.",
+  "source_digest": "33c194957c3662163b216796fe5764a37e9d776ca0b1390d856ce43e4be6f756",
+  "target_id": "proposition"
+}

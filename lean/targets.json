@@ -24,6 +24,30 @@
           "value": "分类所有零质量时第三或第四个按序能带达到费米能的实动量，并明确记录动量周期。命题断言两个能带达到该能量的点恰好是所给费米点的整数周期平移。"
         }
       },
+      "review": {
+        "boundary_cases": "Zero mass is the critical case. The periodic lift accounts for all representatives without restrictions at the edges of a Brillouin cell. The reference momentum is included and multiplicity is preserved at coincident bands.",
+        "correspondence": {
+          "conclusion": "At every real momentum, equality of the third band with the fixed energy and equality of the fourth band with the fixed energy are each equivalent to membership in the stated integer-period lift.",
+          "correspondence": "The matrix entries reproduce the source signs and phases. Finite-index reversal recovers the increasing band order. The real-coordinate lift replaces the torus class, and the two Lean biconditionals preserve the source bandwise condition.",
+          "definitions": "Equation Three dot Three defines the Bloch matrix. The authors specify the mass shift and the critical reference energy below the crossing bullets. Equation Two dot Five and the square lattice generators determine the momentum periods.",
+          "hypotheses": "The frozen target uses the real periodic lift of the square-gauge four-band model with flux pi over two. It defines the Hermitian matrix for all real masses and restricts the classification to the critical zero-mass case.",
+          "reviewer": "site-review-R4bx13g126LGoKvrWmv3gmeLq29C3N95tDvJKS6KRPU",
+          "scope": "This is the zero-mass equality-locus subquestion from the first item of Assumption Two for the four-band example. The neighboring nonzero-mass gap, other bands, cone expansion and conductivity have their own scopes.",
+          "source_statement": "The source preprint combines the bandwise zero-mass Fermi-level condition in Assumption Two item one with the single third-and-fourth-band crossing and common reference energy specified in Section Three subsection One."
+        },
+        "dependencies": "The target imports Mathlib and uses real arithmetic, complex matrix Hermiticity, ordered Hermitian eigenvalues, finite indexing and integer casts. The cited Trureturing results are related background.",
+        "domains": "The target quantifies over both real momentum coordinates. The period witnesses are integers coerced to real numbers. The Bloch matrix has four complex rows and columns and real Hermitian eigenvalues.",
+        "evidence": {
+          "audit_sha256": "49f82371754ab9ee0772f7dd9279309c1ca30f3fa0ea5745ff20033f46e096fe",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5cec9b3ae5b743d6dac3b1f126c9ed6554102c3860bc0b70386ad3ee10315d8d"
+        },
+        "nonvacuity": "The two zero shifts witness the asserted Fermi-point predicate at the representative. Each biconditional still makes a global exclusion claim for momenta outside that class, and the fourth-band equality at the representative is part of the target.",
+        "preparer": "site-publication-8336d93734dd91efa39957c535861a02a857a5b5",
+        "reviewer": "site-review-R4bx13g126LGoKvrWmv3gmeLq29C3N95tDvJKS6KRPU",
+        "source_sha256": "33c194957c3662163b216796fe5764a37e9d776ca0b1390d856ce43e4be6f756",
+        "target_digest": "fef6e862b76d582886502b7623a98b194d46276c284ec695ebe693a1bcb3cb1f"
+      },
       "source": {
         "authors": [
           "Simone Fabbri",
@@ -36,7 +60,7 @@
         "revision": "8336d93734dd91efa39957c535861a02a857a5b5",
         "sha256": "33c194957c3662163b216796fe5764a37e9d776ca0b1390d856ce43e4be6f756"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "fef6e862b76d582886502b7623a98b194d46276c284ec695ebe693a1bcb3cb1f"
     }
   }

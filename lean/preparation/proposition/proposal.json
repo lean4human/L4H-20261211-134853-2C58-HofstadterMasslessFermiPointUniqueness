@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For $\\mathbf{k}=(k_1,k_2)\\in\\mathbb R^2$ and $m\\in\\mathbb R$, put $d=2+m$ and consider the Bloch Hamiltonian of the $\\pi/2$-flux Hofstadter model with staggered potential\n$$\nH(\\mathbf{k};m)=-\\begin{pmatrix}\nd & 1-i e^{2ik_1} & 1-i e^{2ik_2} & 0\\\\\n1+i e^{-2ik_1} & 0 & 0 & -i+e^{2ik_2}\\\\\n1+i e^{-2ik_2} & 0 & 0 & 1+i e^{2ik_1}\\\\\n0 & i+e^{-2ik_2} & 1-i e^{-2ik_1} & -d\n\\end{pmatrix}.\n$$",
+      "id": "bloch-matrix",
+      "lean_fragment": "  let hofstadterBloch : ℝ → ℝ → ℝ → Matrix (Fin 4) (Fin 4) ℂ :=\n    fun k₁ k₂ m =>\n      let d : ℂ := ((2 + m : ℝ) : ℂ);\n      -!![d, 1 - I * exp (2 * I * k₁), 1 - I * exp (2 * I * k₂), 0;\n          1 + I * exp (-2 * I * k₁), 0, 0, -I + exp (2 * I * k₂);\n          1 + I * exp (-2 * I * k₂), 0, 0, 1 + I * exp (2 * I * k₁);\n          0, I + exp (-2 * I * k₂), 1 - I * exp (-2 * I * k₁), -d]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The eigenvalues are real because the displayed matrix is Hermitian, and they are counted with multiplicity in increasing order.",
+      "id": "hermitian-matrix",
+      "lean_fragment": "  let phaseConj : ∀ k : ℝ, conj (exp (2 * I * k)) = exp (-(2 * I * k)) :=\n    fun k => by\n      simpa only [map_mul, map_ofNat, conj_I, conj_ofReal, mul_neg, neg_mul]\n        using (Complex.exp_conj (2 * I * k)).symm\n  let phaseConjNeg : ∀ k : ℝ, conj (exp (-(2 * I * k))) = exp (2 * I * k) :=\n    fun k => by\n      rw [← phaseConj k, conj_conj]\n  let hofstadterHermitian :\n      ∀ k₁ k₂ m : ℝ, (hofstadterBloch k₁ k₂ m).IsHermitian :=\n    fun k₁ k₂ m => by\n      change (hofstadterBloch k₁ k₂ m)ᴴ = hofstadterBloch k₁ k₂ m\n      ext i j\n      fin_cases i <;> fin_cases j <;>\n        simp [hofstadterBloch, Matrix.conjTranspose_apply, phaseConj k₁,\n          phaseConj k₂, phaseConjNeg k₁, phaseConjNeg k₂, neg_mul] <;> ring",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\lambda_1(\\mathbf{k};m)\\le\\lambda_2(\\mathbf{k};m)\\le\\lambda_3(\\mathbf{k};m)\\le\\lambda_4(\\mathbf{k};m)$ be its real eigenvalues, counted with multiplicity",
+      "id": "ordered-bands",
+      "lean_fragment": "  let hofstadterBand : ℝ → ℝ → ℝ → Fin 4 → ℝ :=\n    fun k₁ k₂ m j => (hofstadterHermitian k₁ k₂ m).eigenvalues₀ j.rev",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "put $\\mu=\\lambda_3((\\pi/4,\\pi/4);0)$.",
+      "id": "reference-energy",
+      "lean_fragment": "  let fermiEnergy : ℝ :=\n    hofstadterBand (Real.pi / 4) (Real.pi / 4) 0 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\exists n_1,n_2\\in\\mathbb Z:\\ \nk_1=\\frac{\\pi}{4}+\\pi n_1\\ \\land\\ \nk_2=\\frac{\\pi}{4}+\\pi n_2,",
+      "id": "periodic-lift",
+      "lean_fragment": "  let fermiPoint : ℝ → ℝ → Prop :=\n    fun k₁ k₂ =>\n      ∃ n₁ n₂ : ℤ,\n        k₁ = Real.pi / 4 + Real.pi * (n₁ : ℝ) ∧\n          k₂ = Real.pi / 4 + Real.pi * (n₂ : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that, for every $\\mathbf{k}\\in\\mathbb R^2$,\n$$\n\\lambda_3(\\mathbf{k};0)=\\mu\\Longleftrightarrow\n\\exists n_1,n_2\\in\\mathbb Z:\\ \nk_1=\\frac{\\pi}{4}+\\pi n_1\\ \\land\\ \nk_2=\\frac{\\pi}{4}+\\pi n_2,\n$$",
+      "id": "third-band-classification",
+      "lean_fragment": "  ∀ k₁ k₂ : ℝ,\n    (hofstadterBand k₁ k₂ 0 2 = fermiEnergy ↔ fermiPoint k₁ k₂) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\lambda_4(\\mathbf{k};0)=\\mu\\Longleftrightarrow\n\\exists n_1,n_2\\in\\mathbb Z:\\ \nk_1=\\frac{\\pi}{4}+\\pi n_1\\ \\land\\ \nk_2=\\frac{\\pi}{4}+\\pi n_2.\n$$\nEquivalently, on the Brillouin torus with period $\\pi$ in each momentum coordinate, the third and fourth bands meet the Fermi energy at the unique point $(\\pi/4,\\pi/4)$.",
+      "id": "fourth-band-classification",
+      "lean_fragment": "  ∀ k₁ k₂ : ℝ,\n    (hofstadterBand k₁ k₂ 0 2 = fermiEnergy ↔ fermiPoint k₁ k₂) ∧\n      (hofstadterBand k₁ k₂ 0 3 = fermiEnergy ↔ fermiPoint k₁ k₂)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-8336d93734dd91efa39957c535861a02a857a5b5",
+  "reading": {
+    "en": {
+      "contribution": "Give an analytic classification for each band separately on the full Brillouin torus. In each direction, establish that equality with the Fermi energy occurs precisely at the class represented by pi over four in both momentum coordinates.",
+      "credit": "Simone Fabbri, Giovanna Marcelli, and Alessandro Giuliani identified the critical Fermi point in their conductivity preprint and reported numerical support for the first item of their spectral assumption. Trureturing proved the equality at the prescribed point and a related uniform gap for nonzero mass, and developed a shifted determinant identity.",
+      "motivation": "Identify every momentum class where either of the two upper bands of the critical four-band Hofstadter model reaches the Fermi energy. This checks the global Fermi-point condition for the conductivity example.",
+      "statement": "For $\\mathbf{k}=(k_1,k_2)\\in\\mathbb R^2$ and $m\\in\\mathbb R$, put $d=2+m$ and consider the Bloch Hamiltonian of the $\\pi/2$-flux Hofstadter model with staggered potential\n$$\nH(\\mathbf{k};m)=-\\begin{pmatrix}\nd & 1-i e^{2ik_1} & 1-i e^{2ik_2} & 0\\\\\n1+i e^{-2ik_1} & 0 & 0 & -i+e^{2ik_2}\\\\\n1+i e^{-2ik_2} & 0 & 0 & 1+i e^{2ik_1}\\\\\n0 & i+e^{-2ik_2} & 1-i e^{-2ik_1} & -d\n\\end{pmatrix}.\n$$\nLet $\\lambda_1(\\mathbf{k};m)\\le\\lambda_2(\\mathbf{k};m)\\le\\lambda_3(\\mathbf{k};m)\\le\\lambda_4(\\mathbf{k};m)$ be its real eigenvalues, counted with multiplicity, and put $\\mu=\\lambda_3((\\pi/4,\\pi/4);0)$. Prove that, for every $\\mathbf{k}\\in\\mathbb R^2$,\n$$\n\\lambda_3(\\mathbf{k};0)=\\mu\\Longleftrightarrow\n\\exists n_1,n_2\\in\\mathbb Z:\\ \nk_1=\\frac{\\pi}{4}+\\pi n_1\\ \\land\\ \nk_2=\\frac{\\pi}{4}+\\pi n_2,\n$$\nand\n$$\n\\lambda_4(\\mathbf{k};0)=\\mu\\Longleftrightarrow\n\\exists n_1,n_2\\in\\mathbb Z:\\ \nk_1=\\frac{\\pi}{4}+\\pi n_1\\ \\land\\ \nk_2=\\frac{\\pi}{4}+\\pi n_2.\n$$\nEquivalently, on the Brillouin torus with period $\\pi$ in each momentum coordinate, the third and fourth bands meet the Fermi energy at the unique point $(\\pi/4,\\pi/4)$.",
+      "title": "Uniqueness of the massless Fermi point in the four-band Hofstadter model"
+    },
+    "zh": {
+      "contribution": "对整个布里渊环面上的两个能带分别给出解析分类。对每条能带证明两个方向，说明达到费米能的动量类恰为两个坐标都等于圆周率的四分之一的点所在的周期等价类。",
+      "credit": "Simone Fabbri、Giovanna Marcelli 和 Alessandro Giuliani 在电导率预印本中指出临界费米点，并报告谱假设第一项的数值证据。Trureturing 证明了指定点处的能带等式与相关的非零质量统一能隙，并给出了平移后矩阵的行列式恒等式。",
+      "motivation": "确定四带 Hofstadter 模型在临界交错势下，第三或第四能带达到费米能的全部动量类。这检验了论文电导率算例中的全局费米点条件。",
+      "statement": "对 $\\mathbf{k}=(k_1,k_2)\\in\\mathbb R^2$ 和 $m\\in\\mathbb R$，令 $d=2+m$，考虑带交错势、磁通为 $\\pi/2$ 的 Hofstadter 模型的 Bloch 哈密顿量\n$$\nH(\\mathbf{k};m)=-\\begin{pmatrix}\nd & 1-i e^{2ik_1} & 1-i e^{2ik_2} & 0\\\\\n1+i e^{-2ik_1} & 0 & 0 & -i+e^{2ik_2}\\\\\n1+i e^{-2ik_2} & 0 & 0 & 1+i e^{2ik_1}\\\\\n0 & i+e^{-2ik_2} & 1-i e^{-2ik_1} & -d\n\\end{pmatrix}.\n$$\n设其本征值按重数计并按升序排列为 $\\lambda_1(\\mathbf{k};m)\\le\\lambda_2(\\mathbf{k};m)\\le\\lambda_3(\\mathbf{k};m)\\le\\lambda_4(\\mathbf{k};m)$，并令 $\\mu=\\lambda_3((\\pi/4,\\pi/4);0)$。证明对每个 $\\mathbf{k}\\in\\mathbb R^2$ 都有\n$$\n\\lambda_3(\\mathbf{k};0)=\\mu\\Longleftrightarrow\n\\exists n_1,n_2\\in\\mathbb Z:\\ \nk_1=\\frac{\\pi}{4}+\\pi n_1\\ \\land\\ \nk_2=\\frac{\\pi}{4}+\\pi n_2,\n$$\n以及\n$$\n\\lambda_4(\\mathbf{k};0)=\\mu\\Longleftrightarrow\n\\exists n_1,n_2\\in\\mathbb Z:\\ \nk_1=\\frac{\\pi}{4}+\\pi n_1\\ \\land\\ \nk_2=\\frac{\\pi}{4}+\\pi n_2.\n$$\n也就是说，在每个动量坐标周期为 $\\pi$ 的布里渊环面上，第三、第四能带达到费米能的点唯一为 $(\\pi/4,\\pi/4)$。",
+      "title": "四带 Hofstadter 模型的零质量费米点唯一性"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-134853-2C58-HofstadterMasslessFermiPointUniqueness",
+  "review_scope": {
+    "boundary_cases": "Zero mass is the critical case. The periodic lift accounts for all representatives without restrictions at the edges of a Brillouin cell. The reference momentum is included and multiplicity is preserved at coincident bands.",
+    "correspondence": {
+      "conclusion": "At every real momentum, equality of the third band with the fixed energy and equality of the fourth band with the fixed energy are each equivalent to membership in the stated integer-period lift.",
+      "correspondence": "The matrix entries reproduce the source signs and phases. Finite-index reversal recovers the increasing band order. The real-coordinate lift replaces the torus class, and the two Lean biconditionals preserve the source bandwise condition.",
+      "definitions": "Equation Three dot Three defines the Bloch matrix. The authors specify the mass shift and the critical reference energy below the crossing bullets. Equation Two dot Five and the square lattice generators determine the momentum periods.",
+      "hypotheses": "The frozen target uses the real periodic lift of the square-gauge four-band model with flux pi over two. It defines the Hermitian matrix for all real masses and restricts the classification to the critical zero-mass case.",
+      "reviewer": "site-review-R4bx13g126LGoKvrWmv3gmeLq29C3N95tDvJKS6KRPU",
+      "scope": "This is the zero-mass equality-locus subquestion from the first item of Assumption Two for the four-band example. The neighboring nonzero-mass gap, other bands, cone expansion and conductivity have their own scopes.",
+      "source_statement": "The source preprint combines the bandwise zero-mass Fermi-level condition in Assumption Two item one with the single third-and-fourth-band crossing and common reference energy specified in Section Three subsection One."
+    },
+    "dependencies": "The target imports Mathlib and uses real arithmetic, complex matrix Hermiticity, ordered Hermitian eigenvalues, finite indexing and integer casts. The cited Trureturing results are related background.",
+    "domains": "The target quantifies over both real momentum coordinates. The period witnesses are integers coerced to real numbers. The Bloch matrix has four complex rows and columns and real Hermitian eigenvalues.",
+    "nonvacuity": "The two zero shifts witness the asserted Fermi-point predicate at the representative. Each biconditional still makes a global exclusion claim for momenta outside that class, and the fourth-band equality at the representative is part of the target.",
+    "preparer": "site-publication-8336d93734dd91efa39957c535861a02a857a5b5",
+    "reviewer": "site-review-R4bx13g126LGoKvrWmv3gmeLq29C3N95tDvJKS6KRPU",
+    "source_sha256": "33c194957c3662163b216796fe5764a37e9d776ca0b1390d856ce43e4be6f756",
+    "target_digest": "fef6e862b76d582886502b7623a98b194d46276c284ec695ebe693a1bcb3cb1f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Simone Fabbri",
+      "Giovanna Marcelli",
+      "Alessandro Giuliani"
+    ],
+    "locator": "Section Three, subsection One, pages thirteen and fourteen. Equation Three dot Three, the first band-crossing bullet for the critical staggered potential, the Fermi energy definition, and the numerical-evidence paragraph. Section Two, pages six and seven. The Brillouin zone in Equation Two dot Five, the ordering of the bands, and the Fermi-point clause in item one of Assumption Two.",
+    "path": "README.md",
+    "prior_credit": "Fabbri, Marcelli, and Giuliani identify the unique Fermi point for the third and fourth bands and report numerical evidence for the first item of their spectral assumption. The related accepted team result proves the equality at the prescribed point and the uniform gap at nonzero mass. Its determinant identity also supplies an analytic route to the massless classification.",
+    "revision": "8336d93734dd91efa39957c535861a02a857a5b5",
+    "sha256": "33c194957c3662163b216796fe5764a37e9d776ca0b1390d856ce43e4be6f756"
+  },
+  "source_digest": "33c194957c3662163b216796fe5764a37e9d776ca0b1390d856ce43e4be6f756",
+  "sources": {
+    "README.md": {
+      "sha256": "33c194957c3662163b216796fe5764a37e9d776ca0b1390d856ce43e4be6f756"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix Complex\nopen scoped ComplexConjugate\n\ndef wishpool_target_prop : Prop :=\n  let hofstadterBloch : ℝ → ℝ → ℝ → Matrix (Fin 4) (Fin 4) ℂ :=\n    fun k₁ k₂ m =>\n      let d : ℂ := ((2 + m : ℝ) : ℂ);\n      -!![d, 1 - I * exp (2 * I * k₁), 1 - I * exp (2 * I * k₂), 0;\n          1 + I * exp (-2 * I * k₁), 0, 0, -I + exp (2 * I * k₂);\n          1 + I * exp (-2 * I * k₂), 0, 0, 1 + I * exp (2 * I * k₁);\n          0, I + exp (-2 * I * k₂), 1 - I * exp (-2 * I * k₁), -d]\n  let phaseConj : ∀ k : ℝ, conj (exp (2 * I * k)) = exp (-(2 * I * k)) :=\n    fun k => by\n      simpa only [map_mul, map_ofNat, conj_I, conj_ofReal, mul_neg, neg_mul]\n        using (Complex.exp_conj (2 * I * k)).symm\n  let phaseConjNeg : ∀ k : ℝ, conj (exp (-(2 * I * k))) = exp (2 * I * k) :=\n    fun k => by\n      rw [← phaseConj k, conj_conj]\n  let hofstadterHermitian :\n      ∀ k₁ k₂ m : ℝ, (hofstadterBloch k₁ k₂ m).IsHermitian :=\n    fun k₁ k₂ m => by\n      change (hofstadterBloch k₁ k₂ m)ᴴ = hofstadterBloch k₁ k₂ m\n      ext i j\n      fin_cases i <;> fin_cases j <;>\n        simp [hofstadterBloch, Matrix.conjTranspose_apply, phaseConj k₁,\n          phaseConj k₂, phaseConjNeg k₁, phaseConjNeg k₂, neg_mul] <;> ring\n  let hofstadterBand : ℝ → ℝ → ℝ → Fin 4 → ℝ :=\n    fun k₁ k₂ m j => (hofstadterHermitian k₁ k₂ m).eigenvalues₀ j.rev\n  let fermiEnergy : ℝ :=\n    hofstadterBand (Real.pi / 4) (Real.pi / 4) 0 2\n  let fermiPoint : ℝ → ℝ → Prop :=\n    fun k₁ k₂ =>\n      ∃ n₁ n₂ : ℤ,\n        k₁ = Real.pi / 4 + Real.pi * (n₁ : ℝ) ∧\n          k₂ = Real.pi / 4 + Real.pi * (n₂ : ℝ)\n  ∀ k₁ k₂ : ℝ,\n    (hofstadterBand k₁ k₂ 0 2 = fermiEnergy ↔ fermiPoint k₁ k₂) ∧\n      (hofstadterBand k₁ k₂ 0 3 = fermiEnergy ↔ fermiPoint k₁ k₂)\n",
+    "state": "preparing",
+    "target_digest": "fef6e862b76d582886502b7623a98b194d46276c284ec695ebe693a1bcb3cb1f"
+  },
+  "target_id": "proposition"
+}
